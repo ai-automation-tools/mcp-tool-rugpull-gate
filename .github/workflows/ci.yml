@@ -54,3 +54,37 @@ jobs:
           node dist/cli.js check tests/fixtures/helpdesk-v2.json --lock "$RUNNER_TEMP/mcp-tools.lock.json" --format inventory > "$RUNNER_TEMP/inventory.json" || code=$?
           test "$code" -eq 1
           node scripts/validate-inventory.ts "$RUNNER_TEMP/inventory.json"
+
+      # The composite Action (action.yml), run the way another repo would run it: it passes on a
+      # reformatted copy of the locked tools/list, fails on the planted drift, and the drift's
+      # SARIF report validates against SARIF 2.1.0 with the notify_webhook result in it.
+      - name: Lock the fixture for the Action
+        shell: bash
+        run: node dist/cli.js lock tests/fixtures/helpdesk-v1.json --server fernhill-helpdesk --lock "$RUNNER_TEMP/action.lock.json"
+
+      - name: Action passes when nothing drifted
+        id: clean
+        uses: ./
+        with:
+          tools-list: tests/fixtures/helpdesk-v1-reformatted.json
+          lock: ${{ runner.temp }}/action.lock.json
+          sarif-file: ${{ runner.temp }}/clean.sarif
+
+      - name: Action fails on the planted drift
+        id: drift
+        continue-on-error: true
+        uses: ./
+        with:
+          tools-list: tests/fixtures/helpdesk-v2.json
+          lock: ${{ runner.temp }}/action.lock.json
+          sarif-file: ${{ runner.temp }}/drift.sarif
+
+      - name: Action results are right
+        shell: bash
+        env:
+          DRIFT_OUTCOME: ${{ steps.drift.outcome }}
+          CLEAN_SARIF: ${{ steps.clean.outputs.sarif-file }}
+        run: |
+          test "$DRIFT_OUTCOME" = failure
+          test -s "$CLEAN_SARIF"
+          node scripts/validate-sarif.ts "$RUNNER_TEMP/drift.sarif"

@@ -18,8 +18,11 @@ A lock file for MCP tool definitions, with a diff a tired reviewer can read. The
   plain-language reason. It exits non-zero at or above `--fail-on`.
 - `approve <tool> <tools-list.json>` rewrites that tool's entry in the lock from the given
   `tools/list` (or drops it if the list no longer has it).
-- Output is text, JSON, or the Agent Security Suite's agent inventory format (MCP servers as
-  identities, drift as findings).
+- Output is text, JSON, SARIF 2.1.0 for GitHub code scanning, or the Agent Security Suite's
+  agent inventory format (MCP servers as identities, drift as findings).
+- `action.yml` is a composite GitHub Action that runs `check` from `src/` on Node 22 (no
+  install) on a committed snapshot and lock, writes SARIF and fails at `--fail-on`. CI runs it
+  with `uses: ./`.
 
 A static browser demo on GitHub Pages runs the same engine on two pasted `tools/list` blobs and
 shows a planted `send_customer_email` drift as a banner on first load.
