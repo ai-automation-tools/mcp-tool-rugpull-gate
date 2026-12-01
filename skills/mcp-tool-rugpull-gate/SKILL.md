@@ -80,7 +80,7 @@ whitespace alone never show as a change.
 | `--server <id>` | all | Server id in the lock. Required for `lock`; for `check` and `approve`, only when the lock holds more than one server. |
 | `--lock <path>` | all | Lock file. Default `mcp-tools.lock.json` in the current folder. |
 | `--fail-on low\|medium\|high` | `check` | Exit 1 when any tool's risk is at or above this. Default `low`. |
-| `--format text\|json\|inventory` | `check` | Report format. Default `text`. |
+| `--format text\|json\|inventory\|sarif` | `check` | Report format. Default `text`. |
 | `--version`, `--help` / `-h` | | Version or usage. |
 
 **Exit codes:** `0` nothing reached `--fail-on`; `1` something did; `2` bad input (bad
@@ -126,6 +126,11 @@ repo vendors it as `schemas/agent-inventory.schema.json`). The server is one ide
 `rugpull-gate/<rule>`, severity `high`/`medium`/`low`/`info` (risk none maps to `info`), and
 a remediation line naming the `check` and `approve` commands.
 
+`--format sarif`: a SARIF 2.1.0 log for GitHub code scanning. Each risk reason is a result
+with `ruleId` `rugpull-gate/<rule>`, level `error`/`warning`/`note` for high/medium/low, on the
+tool's line in the `tools/list` file (a removed tool: its line in the lock). Title-only
+changes (risk none) are left out.
+
 ## Workflows
 
 **First lock.** Read every tool definition in the `tools/list` before locking: a lock records
@@ -156,7 +161,10 @@ and annotation edits, `high` only stops on new tools, instruction-like descripti
 external destinations). Treat exit 2 as a failure too: it means the input or lock is broken,
 not that nothing changed. If the step needs to keep going on exit 1 (for example to save
 `--format inventory` output), capture the code and test it rather than swallowing it with
-`|| true`.
+`|| true`. On GitHub, the repo's composite Action does this for you:
+`uses: ai-automation-tools/mcp-tool-rugpull-gate@<sha>` with `tools-list:` (and optionally
+`lock`, `server`, `fail-on`, `sarif-file`); it prints the text report, writes
+`rugpull-gate.sarif` for `github/codeql-action/upload-sarif`, and fails the step on drift.
 
 ## Rules for an agent driving it
 

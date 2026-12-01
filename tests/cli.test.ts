@@ -140,7 +140,7 @@ test("--fail-on picks the risk level that exits 1", async () => {
   assert.equal(await code("medium.json", "high"), 0);
   assert.equal(await code(V2, "high"), 1);
   assertOneLineError(await run(["check", V2, "--fail-on", "none"], dir), /--fail-on must be one of low, medium, high/);
-  assertOneLineError(await run(["check", V2, "--format", "xml"], dir), /--format must be one of text, json, inventory/);
+  assertOneLineError(await run(["check", V2, "--format", "xml"], dir), /--format must be one of text, json, inventory, sarif/);
 });
 
 test("--format json carries status, risk and reasons for every tool", async () => {

@@ -1,0 +1,68 @@
+name: rugpull-gate check
+description: Check a saved MCP tools/list against the committed mcp-tools.lock.json and fail on drift. Offline; never starts or connects to a server.
+author: ai-automation-tools
+branding:
+  icon: lock
+  color: purple
+
+inputs:
+  tools-list:
+    description: Path to the saved tools/list JSON to check, relative to the workspace.
+    required: true
+  lock:
+    description: Path to the committed lock file.
+    default: mcp-tools.lock.json
+  server:
+    description: Server id in the lock. Needed only when the lock holds more than one server.
+    default: ""
+  fail-on:
+    description: Fail the step when any tool's risk is at or above this level (low, medium or high).
+    default: low
+  sarif-file:
+    description: Where to write the SARIF report, for github/codeql-action/upload-sarif.
+    default: rugpull-gate.sarif
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF report.
+    value: ${{ steps.sarif.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    # The CLI runs straight from this action's src/ with Node's type stripping (22.18+). It has
+    # no runtime dependencies, so there is nothing to install.
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # Inputs reach the shell as environment variables, never pasted into the script.
+    - name: Write the SARIF report
+      id: sarif
+      shell: bash
+      env:
+        TOOLS_LIST: ${{ inputs.tools-list }}
+        LOCK: ${{ inputs.lock }}
+        SERVER: ${{ inputs.server }}
+        SARIF: ${{ inputs.sarif-file }}
+      run: |
+        args=(check "$TOOLS_LIST" --lock "$LOCK")
+        if [ -n "$SERVER" ]; then args+=(--server "$SERVER"); fi
+        code=0
+        node "$GITHUB_ACTION_PATH/src/cli.ts" "${args[@]}" --format sarif > "$SARIF" || code=$?
+        # 1 means drift, which the next step reports and fails on; 2 is bad input.
+        if [ "$code" -gt 1 ]; then exit "$code"; fi
+        echo "sarif-file=$SARIF" >> "$GITHUB_OUTPUT"
+
+    - name: Check for drift
+      shell: bash
+      env:
+        TOOLS_LIST: ${{ inputs.tools-list }}
+        LOCK: ${{ inputs.lock }}
+        SERVER: ${{ inputs.server }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=(check "$TOOLS_LIST" --lock "$LOCK" --fail-on "$FAIL_ON")
+        if [ -n "$SERVER" ]; then args+=(--server "$SERVER"); fi
+        node "$GITHUB_ACTION_PATH/src/cli.ts" "${args[@]}"

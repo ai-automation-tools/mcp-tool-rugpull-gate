@@ -10,10 +10,11 @@ import { formatInventory } from "./inventory.ts";
 import { emptyLockfile, lockServer, parseLockfile, serialiseLockfile, type Lockfile } from "./lockfile.ts";
 import { formatJson, formatText, highestRisk } from "./report.ts";
 import { rank, type Risk } from "./risk.ts";
+import { formatSarif } from "./sarif.ts";
 import { VERSION } from "./version.ts";
 
 export const DEFAULT_LOCK = "mcp-tools.lock.json";
-const FORMATS = ["text", "json", "inventory"];
+const FORMATS = ["text", "json", "inventory", "sarif"];
 const FAIL_ON = ["low", "medium", "high"];
 
 const USAGE = `rugpull-gate ${VERSION}
@@ -21,7 +22,7 @@ const USAGE = `rugpull-gate ${VERSION}
 Usage:
   rugpull-gate lock <tools-list.json> --server <id> [--lock <path>]
   rugpull-gate check <tools-list.json> [--server <id>] [--lock <path>]
-                     [--fail-on low|medium|high] [--format text|json|inventory]
+                     [--fail-on low|medium|high] [--format text|json|inventory|sarif]
   rugpull-gate approve <tool> <tools-list.json> [--server <id>] [--lock <path>]
 
 lock     writes the hash and definition of every tool to the lock file (${DEFAULT_LOCK})
@@ -43,10 +44,14 @@ function readText(path: string, label: string): string | undefined {
   }
 }
 
-function readToolsList(path: string, cwd: string) {
+function readInput(path: string, cwd: string): string {
   const text = readText(resolve(cwd, path), path);
   if (text === undefined) throw new InputError(`${path} not found`);
-  return parseToolsList(text, path);
+  return text;
+}
+
+function readToolsList(path: string, cwd: string) {
+  return parseToolsList(readInput(path, cwd), path);
 }
 
 /** The server to check or approve: --server, or the lock's only one. */
@@ -157,7 +162,8 @@ export async function run(argv: string[], cwd = process.cwd(), now = new Date())
     const lock = await parseLockfile(lockText, lockLabel);
     const server = pickServer(lock, lockLabel, values.server);
     const input = args[0];
-    const results = await checkServer(lock.servers[server], readToolsList(input, cwd));
+    const inputText = readInput(input, cwd);
+    const results = await checkServer(lock.servers[server], parseToolsList(inputText, input));
     const failOn = values["fail-on"] as Risk;
     // A title-only change is risk none, so it never reaches any --fail-on level.
     const fail = rank(highestRisk(results)) >= rank(failOn);
@@ -166,7 +172,14 @@ export async function run(argv: string[], cwd = process.cwd(), now = new Date())
         ? formatJson(server, lockLabel, results)
         : values.format === "inventory"
           ? formatInventory(results, { server, lock: lockLabel, input, version: VERSION, now })
-          : formatText(server, lockLabel, results);
+          : values.format === "sarif"
+            ? formatSarif(results, {
+                server,
+                version: VERSION,
+                input: { path: input, text: inputText },
+                lock: { path: lockLabel, text: lockText },
+              })
+            : formatText(server, lockLabel, results);
     return { code: fail ? 1 : 0, stdout, stderr: "" };
   } catch (e) {
     // Bad input gets one line (plus usage where it helps), never a stack trace.

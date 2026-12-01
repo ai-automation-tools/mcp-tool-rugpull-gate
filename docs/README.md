@@ -20,6 +20,7 @@
 |:---|:---|
 | [**🗺️ ROADMAP.md**](ROADMAP.md) | The release gates in build order, and what waits until after the repo goes public. |
 | [**📋 CHANGELOG.md**](CHANGELOG.md) | Every change, newest first. Roadmap items land here the run they're ticked. |
+| [**❓ OPEN-QUESTIONS.md**](OPEN-QUESTIONS.md) | Decisions a roadmap run is waiting on the owner for. |
 
 ## 📦 Product and decisions
 
