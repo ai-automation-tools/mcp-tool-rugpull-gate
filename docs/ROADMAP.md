@@ -72,7 +72,7 @@ Nothing below blocks go-live.
 ### 📣 Publish and promote
 
 - [ ] `small` `CONTRIBUTING.md` saying how to run the tests and add a risk rule with its passing and failing fixtures.
-- [ ] `small` Cross-link mcp-frisk in the README: frisk lints a config before first use, this tool watches the tools after you approve them.
+- [x] `small` Cross-link mcp-frisk in the README: frisk lints a config before first use, this tool watches the tools after you approve them. — done 2026-11-30
 - [ ] `npm publish --dry-run` is clean, then tag v0.1 and publish to npm. 🔒 Needs owner
 - [ ] Launch post built on the demo ("paste yesterday's and today's `tools/list`, see what changed"), sent where agent-security practitioners read. 🔒 Needs owner
 - [x] Custom subdomain `mcp-tool-rugpull-gate-demo.ai-automation-tools.dev`. 🔒 Needs owner — done 2026-11-27: the publish run set it and enforced HTTPS; the old `ai-automation-tools.dev/mcp-tool-rugpull-gate/` path 301s to it

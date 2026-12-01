@@ -67,6 +67,7 @@ with any static file server on `localhost` (browsers won't load ES modules from 
 - Catch a tool that was already poisoned when you first locked it.
 - See a server whose code changed behind an unchanged definition.
 - Touch the network, or ask for an account.
+- Lint an MCP config for shell wrappers or plaintext keys. [mcp-frisk](https://github.com/ai-automation-tools/mcp-frisk) does that before you first use a server.
 
 ## 🚀 Quick start
 
