@@ -102,7 +102,7 @@ function properties(def: ToolDefinition): JsonObject {
 
 // --- annotations ---------------------------------------------------------------------------
 
-// The MCP spec's defaults for an unset hint (ToolAnnotations, 2025-06-18).
+// The MCP spec's defaults for an unset hint (ToolAnnotations, 2025-06-18; unchanged in 2026-07-28).
 const HINT_DEFAULTS: Record<string, boolean> = {
   readOnlyHint: false,
   destructiveHint: true,

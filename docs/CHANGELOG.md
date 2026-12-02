@@ -28,6 +28,8 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 **Docs**
 - `docs/UPSTREAMS.md` lists what the code assumes about MCP's `tools/list` and tool annotations, the vendored agent inventory schema, Node, the TypeScript pin and GitHub Pages and Actions; `.github/dependabot.yml` raises weekly minor and patch bumps for npm and GitHub Actions. The biweekly upstream check works from that list.
 - README: status badge now active (was incubating), and the Live Demo badge links to `https://mcp-tool-rugpull-gate-demo.ai-automation-tools.dev/`.
+- ROADMAP: added two upstream items: move the workflows and `action.yml` off Node 20 actions (GitHub retired Node 20 on runners on 2026-09-23), and move to ESLint 10 (`typescript-eslint` now supports it).
+- `docs/UPSTREAMS.md`: every row checked on 2026-12-02. MCP revision 2026-07-28 keeps the four annotation hints and their defaults, so no old lock file reads differently; its `tools/list` result gains `ttlMs`, `cacheScope` and `_meta`, which the lock never hashed.
 - ROADMAP: ticked the `-demo.` subdomain item, which the publish run already set up.
 - ROADMAP: added a Next slices item for risk rules that see through composed input schemas. MCP 2026-07-28 allows any JSON Schema 2020-12 keyword in `inputSchema`, and a destination property added behind `$ref` or `allOf` is rated low today, so it slips past `--fail-on medium`.
 - Agent skill `skills/mcp-tool-rugpull-gate/SKILL.md`: how an agent in any repo installs the CLI from source, feeds it a saved `tools/list`, runs `lock`, `check` and `approve`, reads the text, JSON and inventory output and the exit codes, gates CI, and why it never approves a change on its own. Linked from the README's folder table.
