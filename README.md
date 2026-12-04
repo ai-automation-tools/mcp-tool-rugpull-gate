@@ -31,6 +31,12 @@
   <img src="https://img.shields.io/badge/network_calls-zero-6B7280?style=flat-square" alt="Network calls: zero">
 </p>
 
+> [!IMPORTANT]
+> **Moved.** mcp-tool-rugpull-gate now lives in [`ai-automation-tools/mcp-toolkit`](https://github.com/ai-automation-tools/mcp-toolkit/tree/main/tools/mcp-tool-rugpull-gate),
+> under `tools/mcp-tool-rugpull-gate/`, next to mcp-frisk. This repo is archived and gets no more changes.
+> Use the Action as `ai-automation-tools/mcp-toolkit/tools/mcp-tool-rugpull-gate@<sha>`; steps pinned to
+> this repo keep working. Demo: [mcp-toolkit-demo.ai-automation-tools.dev/mcp-tool-rugpull-gate/](https://mcp-toolkit-demo.ai-automation-tools.dev/mcp-tool-rugpull-gate/).
+
 ---
 
 > [!WARNING]
